@@ -1,0 +1,13 @@
+{
+  "name": "voc-vessel-of-creativity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Android-first hybrid AI harness foundation",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm test"
+  },
+  "engines": { "node": ">=22.6" }
+}
