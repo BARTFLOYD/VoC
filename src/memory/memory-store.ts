@@ -15,7 +15,7 @@ export class MemoryStore {
   get(id: string): MemoryRecord | undefined { return this.records.get(id); }
   search(query: string, limit = 20): readonly MemoryRecord[] {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new VocError("limit must be an integer from 1 to 100.", "INVALID_LIMIT");
-    const terms = query.toLocaleLowerCase().split(/\\s+/).filter(Boolean);
+    const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
     return [...this.records.values()].filter(r => terms.length === 0 || terms.some(t => r.content.toLocaleLowerCase().includes(t) || r.tags.some(tag => tag.toLocaleLowerCase().includes(t)))).sort((a,b) => b.confidence-a.confidence || b.createdAt-a.createdAt).slice(0, limit);
   }
   delete(id: string): boolean { return this.records.delete(id); }
