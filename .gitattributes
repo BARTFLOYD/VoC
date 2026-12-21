@@ -1,4 +1,13 @@
-# Explicitly classify the project's primary implementation languages.
+# Explicitly classify and include the project's primary implementation languages.
+*.ts linguist-detectable=true
+*.tsx linguist-detectable=true
+*.rs linguist-detectable=true
+*.cpp linguist-detectable=true
+*.cc linguist-detectable=true
+*.cxx linguist-detectable=true
+*.hpp linguist-detectable=true
+*.hh linguist-detectable=true
+*.h linguist-detectable=true
 *.ts linguist-language=TypeScript
 *.tsx linguist-language=TypeScript
 *.rs linguist-language=Rust
