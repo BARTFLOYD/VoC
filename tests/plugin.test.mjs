@@ -50,3 +50,23 @@ test("runtime requires native owner confirmation before plugin trust", async () 
   assert.equal(runtime.plugins.get("owner-gated").sha256, hash);
   assert.equal(runtime.plugins.list()[0].trusted, true);
 });
+
+test("runtime rejects undeclared capabilities and owner-gates exact privileged plugin calls", async () => {
+  const approvals = [];
+  let writes = 0;
+  const runtime = new VocRuntime({ ownerApproval: async request => { approvals.push(request); return true; } });
+  runtime.tools.register({ id: "write", description: "Write a note", capability: "file.write", risk: "elevated" }, async input => {
+    writes++;
+    return input;
+  });
+  const undeclared = { id: "plugin", name: "Plugin", version: "1", capabilities: [], allowedTools: ["write"], sha256: "0".repeat(64) };
+  await assert.rejects(runtime.invokePluginTool("plugin", "write", "notes/a", { text: "x" }, undeclared), /capability is not declared/);
+  assert.equal(writes, 0);
+  const declared = { ...undeclared, capabilities: ["file.write"] };
+  const result = await runtime.invokePluginTool("plugin", "write", "notes/a", { text: "approved" }, declared);
+  assert.deepEqual(result, { text: "approved" });
+  assert.equal(writes, 1);
+  assert.equal(approvals.length, 1);
+  assert.equal(approvals[0].capability, "file.write");
+  assert.equal(approvals[0].resource, "notes/a");
+});

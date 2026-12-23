@@ -15,7 +15,7 @@ interface InstalledPlugin { readonly manifest: PluginManifest; readonly source: 
 export interface PluginExecutor {
   execute(pluginId: string, source: string, invokeTool: (toolId: string, resource: string, input: unknown) => Promise<unknown>, signal?: AbortSignal): Promise<unknown>;
 }
-export type PluginToolDispatcher = (pluginId: string, toolId: string, resource: string, input: unknown, allowedTools: readonly string[]) => Promise<unknown>;
+export type PluginToolDispatcher = (pluginId: string, toolId: string, resource: string, input: unknown, manifest: PluginManifest) => Promise<unknown>;
 const CAPABILITIES = new Set<Capability>(["conversation","research","file.read","file.write","screen.read","screen.interact","iot.read","iot.control","terminal.execute","memory.write","plugin.trust"]);
 
 async function sha256(source: string): Promise<string> {
@@ -94,7 +94,7 @@ export class PluginManager {
       if (!plugin.manifest.allowedTools.includes(toolId)) {
         throw new VocError("Plugin requested a tool outside its manifest allowlist.", "PLUGIN_TOOL_NOT_ALLOWED");
       }
-      return this.dispatch(id, toolId, resource, input, plugin.manifest.allowedTools);
+      return this.dispatch(id, toolId, resource, input, plugin.manifest);
     }, signal);
   }
   remove(id: string): boolean { this.installed.delete(id); return this.registry.remove(id); }

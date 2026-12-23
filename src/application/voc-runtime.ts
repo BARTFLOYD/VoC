@@ -65,7 +65,7 @@ export class VocRuntime {
     this.agents = new AgentRegistry();
     this.integrations = new IntegrationRegistry();
     this.plugins = new PluginManager(this.integrations, new PluginSandbox(),
-      (pluginId, toolId, resource, input, allowedTools) => this.invokePluginTool(pluginId, toolId, resource, input, allowedTools));
+      (pluginId, toolId, resource, input, manifest) => this.invokePluginTool(pluginId, toolId, resource, input, manifest));
     this.scheduler = new WorkloadScheduler(options.schedulerConcurrency ?? 2, 100);
     this.workflows = new WorkflowEngine(this.tools, this.scheduler);
     this.health = new HealthRegistry();
@@ -97,10 +97,11 @@ export class VocRuntime {
   disablePlugin(id: string): void { this.plugins.disable(id); }
   runPlugin(id: string, signal?: AbortSignal): Promise<unknown> { return this.plugins.execute(id, signal); }
 
-  private async invokePluginTool(pluginId: string, toolId: string, resource: string, input: unknown, allowedTools: readonly string[]): Promise<JsonValue> {
-    if (!allowedTools.includes(toolId)) throw new VocError("Plugin tool is not in its manifest allowlist.", "PLUGIN_TOOL_NOT_ALLOWED");
+  private async invokePluginTool(pluginId: string, toolId: string, resource: string, input: unknown, manifest: PluginManifest): Promise<JsonValue> {
+    if (!manifest.allowedTools.includes(toolId)) throw new VocError("Plugin tool is not in its manifest allowlist.", "PLUGIN_TOOL_NOT_ALLOWED");
     const descriptor = this.tools.list().find(item => item.id === toolId);
     if (!descriptor) throw new VocError(`Tool not found: ${toolId}`, "NOT_FOUND");
+    if (!manifest.capabilities.includes(descriptor.capability)) throw new VocError("Plugin tool capability is not declared in its manifest.", "PLUGIN_CAPABILITY_NOT_DECLARED");
     const safeInput = JSON.parse(JSON.stringify(input ?? null)) as JsonValue;
     const actor = { id: `plugin:${pluginId}`, kind: "agent" as const };
     const scope: ApprovalScope = { actor, capability: descriptor.capability, resource, input: safeInput };

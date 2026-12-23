@@ -9,7 +9,7 @@
 - WebView native messaging is restricted to the exact local main-frame origin.
 - Native owner confirmation displays capability, resource and action summary, then requires biometric authentication or device credential. The TypeScript runtime issues a one-use approval grant only after that result.
 - Web Storage stores provider metadata and conversation state only, never provider secrets.
-- Plugins run in a sandboxed opaque-origin iframe and a Web Worker under a `connect-src 'none'` policy; host tool calls are separately allowlisted and policy-gated.
+- Plugins run in a sandboxed opaque-origin iframe and a Web Worker under a `connect-src 'none'` policy; host tool calls are checked against both the plugin tool allowlist and declared capability set, then separately policy-gated by ToolGateway.
 
 ## Remaining production gates
 
