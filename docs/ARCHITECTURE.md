@@ -2,37 +2,30 @@
 
 ## Runtime topology
 
-`Android host (Kotlin)` owns OS lifecycle, WebView lifecycle and the narrow JavaScript host bridge. `TypeScript` owns application services and orchestration contracts. `Rust` owns the intended native policy core. `C++17` provides the Android NDK/JNI boundary. External AI providers and integrations are reached only through explicit adapters.
+`Android host (Kotlin)` owns OS lifecycle, secure credential storage, owner authentication and the WebView lifecycle. The WebView loads a bundled TypeScript application runtime from local assets. `VocRuntime` is instantiated by the Android entry bundle and owns conversations, provider routing, state persistence, policy-enforced tool dispatch, integrations, agents, workflows and diagnostics. External provider requests leave the app only through configured HTTPS endpoints or explicit loopback development endpoints.
 
-## Application services
+## Android-to-TypeScript lifecycle
 
-`VocRuntime` is the TypeScript composition root. It assembles provider routing, conversation services, state persistence, memory lifecycle, tool gateway, agent and integration registries, workflow scheduler and health checks. Its conversation methods persist session snapshots after successful responses and also preserve user messages when provider calls fail. This composition root is not yet instantiated by the Android WebView host.
+1. Android creates the WebView with local content at the fixed synthetic origin `https://voc.local/`.
+2. AndroidX WebKit injects an origin-scoped WebMessageListener; only main-frame messages from the exact synthetic origin are accepted.
+3. The bundled TypeScript entry creates `VocRuntime` with Web Storage for non-secret state and hydrates provider descriptors.
+4. Provider secrets are decrypted by the Android Keystore bridge only when the runtime starts; secret values are not written to Web Storage.
+5. Conversation creation, send, restore and diagnostics call the live `VocRuntime` instance.
+6. Provider requests use the existing bounded OpenAI-compatible adapter. HTTPS and loopback-only HTTP validation, redirect rejection, response limits and timeouts remain enforced in the adapter.
 
-- Conversation service and OpenAI-compatible provider adapter.
-- Namespaced versioned state repository with non-secret Web Storage adapter.
-- Policy-enforced tool gateway and metadata-only audit log.
-- Integration registry with declared capabilities and trust state.
-- Agent registry with isolated context and explicit tool allowlists.
-- Dependency-validated workflow engine and bounded-concurrency scheduler.
-- Memory validation, search and retention lifecycle.
-- Runtime credential injection and bounded health diagnostics.
+## Android security boundary
 
-## Android host boundary
-
-The WebView receives local HTML through a fixed synthetic origin. Network loads, file/content access, universal file URL access and mixed content are disabled. A narrow JavaScript interface exposes host diagnostics and a native policy check; it does not expose filesystem, shell, arbitrary URL loading or credential APIs. Release builds disable WebView debugging.
-
-The C++ JNI method delegates to a conservative native policy function. Rust exposes a separately tested capability-aware policy API; Rust-to-Android linkage is not yet implemented.
+- WebView file/content access and mixed content are disabled.
+- Main-frame navigation is pinned to the local synthetic origin.
+- Native messaging uses AndroidX WebKit's origin-scoped WebMessageListener and rejects subframe calls.
+- Provider secrets are encrypted with an AES-256-GCM key held by Android Keystore; ciphertext is stored in private app preferences.
+- Owner approval requires a native confirmation dialog followed by a system biometric or device-credential prompt.
+- No native filesystem, shell or arbitrary URL execution API is exposed to the page.
 
 ## Dependency direction
 
 UI → application orchestration → domain contracts → adapter interfaces. Platform adapters depend inward on domain contracts. Domain code must not import Android, provider SDKs, filesystem globals or UI modules.
 
-## Trust boundaries
+## Remaining trust boundaries
 
-1. User input, provider output and integration metadata are untrusted.
-2. Provider adapters enforce HTTPS, payload limits, timeouts and cancellation.
-3. Tool execution passes through policy evaluation; privileged capabilities require explicit approval.
-4. Integration registration does not execute plugin code or establish cryptographic trust.
-5. Agent contexts are isolated by agent ID; tool allowlists constrain dispatch.
-6. Native calls validate boolean values and reject unknown capability IDs.
-7. WebView content is local-only and the JavaScript bridge is deliberately narrow.
+The TypeScript runtime bundle executes inside the WebView renderer. A WebMessageListener is origin-scoped but is not an OS process sandbox. Third-party plugins must not receive direct access to the host bridge; a separate isolated execution boundary and signed plugin provenance are required before untrusted plugin packages can be accepted.

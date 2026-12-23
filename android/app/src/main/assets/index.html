@@ -3,72 +3,121 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https: http://127.0.0.1:* http://localhost:*; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="dark">
-  <title>VoC Runtime</title>
+  <title>VoC · Runtime</title>
   <style>
     :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#0b1018;color:#edf2fa}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#172a3a 0,transparent 48%),#0b1018}
-    main{width:min(calc(100% - 36px),820px);margin:0 auto;padding:clamp(28px,7vw,64px) 0}
-    header{display:flex;align-items:center;gap:14px;margin-bottom:38px}
-    .mark{width:42px;height:42px;border:1px solid #3a5269;border-radius:13px;display:grid;place-items:center;color:#9bdcff;font-weight:800;letter-spacing:-.08em}
-    .eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#8ca2b8}
-    h1{font-size:clamp(2rem,7vw,3.2rem);letter-spacing:-.055em;line-height:1.05;margin:0 0 12px}
-    .lead{max-width:620px;color:#aab9c9;line-height:1.65;margin:0}
-    .panel{margin-top:28px;padding:22px;border:1px solid #27384a;border-radius:18px;background:rgba(18,28,40,.88);box-shadow:0 20px 60px #0003}
-    .panel h2{font-size:1rem;margin:0 0 18px;letter-spacing:-.01em}
-    .status{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #263545;font-size:.9rem}
-    .status span:first-child{color:#a8b8c8}
-    .value{font-variant-numeric:tabular-nums;color:#dce8f3;text-align:right}
-    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-    button{min-height:44px;border:1px solid #38536a;border-radius:10px;padding:0 15px;background:#162b3b;color:#dff3ff;font:600 .9rem system-ui,sans-serif;cursor:pointer}
-    button:focus-visible{outline:3px solid #83d5ff;outline-offset:3px}
-    button.primary{background:#9bdcff;color:#081521;border-color:#9bdcff}
-    #result{min-height:1.5em;margin:16px 0 0;color:#aab9c9;font-size:.86rem;line-height:1.5}
-    footer{margin-top:22px;color:#71869b;font-size:.76rem;line-height:1.5}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#172a3a 0,transparent 48%),#0b1018}
+    main{width:min(calc(100% - 32px),860px);margin:auto;padding:28px 0 56px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:28px}.mark{width:40px;height:40px;border:1px solid #3a5269;border-radius:12px;display:grid;place-items:center;color:#9bdcff;font-weight:800}
+    .eyebrow{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#8ca2b8}h1{font-size:clamp(1.8rem,6vw,2.7rem);letter-spacing:-.05em;margin:0 0 8px}
+    .lead{color:#aab9c9;line-height:1.55;margin:0}.panel{margin-top:18px;padding:20px;border:1px solid #27384a;border-radius:16px;background:rgba(18,28,40,.92)}
+    h2{font-size:1rem;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+    label{display:grid;gap:6px;color:#aab9c9;font-size:.82rem}input,textarea,select{width:100%;min-height:42px;border:1px solid #385064;border-radius:9px;padding:10px;background:#0c1722;color:#edf2fa;font:inherit}
+    textarea{min-height:90px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+    button{min-height:42px;border:1px solid #38536a;border-radius:9px;padding:0 14px;background:#162b3b;color:#dff3ff;font:600 .88rem system-ui;cursor:pointer}
+    button.primary{background:#9bdcff;color:#081521;border-color:#9bdcff}button:disabled{opacity:.5;cursor:wait}
+    button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #83d5ff;outline-offset:2px}
+    .muted{color:#8ca2b8;font-size:.8rem;line-height:1.5}.status{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #263545;font-size:.88rem;gap:12px}
+    .status span:first-child{color:#a8b8c8}.value{text-align:right;overflow-wrap:anywhere}.messages{display:grid;gap:10px;max-height:420px;overflow:auto}
+    .message{padding:12px;border:1px solid #2a4052;border-radius:12px;background:#101d29;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+    .message[data-role=user]{border-color:#3b6682;background:#132b3b}.message small{display:block;color:#86a4bc;margin-bottom:5px;text-transform:uppercase;font-size:.68em;letter-spacing:.1em}
+    #notice{min-height:1.5em;color:#aab9c9;font-size:.85rem;margin:12px 0 0}footer{margin-top:20px;color:#71869b;font-size:.74rem;line-height:1.5}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
 <main>
   <header><div class="mark" aria-hidden="true">V</div><div><div class="eyebrow">Vessel of Creativity</div><div style="font-weight:650">Runtime workspace</div></div></header>
-  <h1>Build with a governed runtime.</h1>
-  <p class="lead">VoC is assembling its Android host, intelligence services and execution boundaries. This screen reports the native host boundary directly; it does not simulate provider or agent availability.</p>
-  <section class="panel" aria-labelledby="runtime-title">
-    <h2 id="runtime-title">Host diagnostics</h2>
-    <div class="status"><span>Application host</span><span class="value" id="host">Checking</span></div>
-    <div class="status"><span>Native policy boundary</span><span class="value" id="native">Checking</span></div>
-    <div class="status"><span>JavaScript bridge</span><span class="value" id="bridge">Checking</span></div>
-    <div class="actions">
-      <button class="primary" id="refresh" type="button">Refresh diagnostics</button>
-      <button id="policy" type="button">Test deny-by-default</button>
+  <h1>VoC runtime</h1>
+  <p class="lead">Android host and TypeScript application services. Provider credentials are encrypted by Android Keystore and are never written to Web Storage.</p>
+  <section class="panel" aria-labelledby="provider-title">
+    <h2 id="provider-title">Provider configuration</h2>
+    <div class="grid">
+      <label>Provider ID<input id="provider-id" value="openai" autocomplete="off"></label>
+      <label>Display name<input id="provider-label" value="OpenAI-compatible" autocomplete="off"></label>
+      <label>API endpoint<input id="provider-endpoint" value="https://api.openai.com/v1/chat/completions" inputmode="url" autocomplete="url"></label>
+      <label>Model<input id="provider-model" placeholder="Enter model ID" autocomplete="off"></label>
+      <label>API key<input id="provider-secret" type="password" autocomplete="new-password" placeholder="Stored in Android Keystore"></label>
+      <label>Priority<input id="provider-priority" type="number" value="100" min="0" max="10000"></label>
     </div>
-    <p id="result" role="status" aria-live="polite">Waiting for the Android host.</p>
+    <div class="actions"><button class="primary" id="save-provider" type="button">Save provider securely</button><button id="test-provider" type="button">Test provider</button></div>
+    <p class="muted" id="provider-list">No provider configured.</p>
   </section>
-  <footer>Local application content · Network requests disabled · Provider credentials are not stored in this interface.</footer>
+  <section class="panel" aria-labelledby="conversation-title">
+    <h2 id="conversation-title">Conversation</h2>
+    <div class="actions"><button id="new-chat" type="button">New conversation</button><select id="conversation-select" aria-label="Conversation"></select><select id="provider-select" aria-label="Provider"></select></div>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <label style="margin-top:12px">Message<textarea id="message-input" placeholder="Write a message…"></textarea></label>
+    <div class="actions"><button class="primary" id="send-message" type="button">Send</button></div>
+  </section>
+  <section class="panel" aria-labelledby="host-title">
+    <h2 id="host-title">Runtime diagnostics</h2>
+    <div class="status"><span>Android host</span><span class="value" id="host-status">Connecting</span></div>
+    <div class="status"><span>Native policy</span><span class="value" id="native-status">Checking</span></div>
+    <div class="status"><span>Credential storage</span><span class="value" id="keystore-status">Checking</span></div>
+    <div class="status"><span>TypeScript runtime</span><span class="value" id="runtime-status">Loading</span></div>
+  </section>
+  <p id="notice" role="status" aria-live="polite">Initializing local runtime…</p>
+  <footer>Provider requests require an internet connection and a provider that permits requests from the VoC app origin. Never enter credentials on an untrusted build.</footer>
 </main>
 <script>
 (function(){
-  const byId=id=>document.getElementById(id);
-  function refresh(){
-    if(!window.VocHost){byId('host').textContent='Unavailable';byId('native').textContent='Unavailable';byId('bridge').textContent='Unavailable';byId('result').textContent='Android host bridge is not present. Open this screen inside the VoC Android application.';return;}
-    try{
-      const status=JSON.parse(window.VocHost.getRuntimeStatus());
-      byId('host').textContent=status.host||'Unknown';
-      byId('native').textContent=status.nativePolicy||'Unknown';
-      byId('bridge').textContent=status.bridge||'Unknown';
-      byId('result').textContent='Host diagnostics received from Android.';
-    }catch(_){byId('result').textContent='The Android host returned an invalid diagnostic response.';}
+  const $=id=>document.getElementById(id);
+  let activeConversation=null;
+  function notice(message){$('notice').textContent=message;}
+  function renderProviders(){
+    const providers=window.VoC?.providers()||[];
+    $('provider-list').textContent=providers.length?providers.map(p=>p.label+' · '+p.id).join(' | '):'No provider configured.';
+    $('provider-select').replaceChildren(...providers.map(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.label;return o;}));
   }
-  byId('refresh').addEventListener('click',refresh);
-  byId('policy').addEventListener('click',function(){
-    if(!window.VocHost){byId('result').textContent='Native policy bridge is unavailable.';return;}
-    const decision=window.VocHost.checkPolicy(0,1);
-    byId('result').textContent=decision===0?'PASS · Unapproved critical action was denied by the native policy boundary.':decision===-2?'Native policy library is unavailable.':'FAIL · Unexpected native policy result: '+decision;
+  function renderConversations(){
+    const items=window.VoC?.conversations()||[];
+    $('conversation-select').replaceChildren(...items.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.title;return o;}));
+    if(activeConversation&&!items.some(c=>c.id===activeConversation))activeConversation=null;
+    if(!activeConversation&&items.length)activeConversation=items[0].id;
+    if(activeConversation)$('conversation-select').value=activeConversation;
+    renderMessages();
+  }
+  function renderMessages(){
+    const c=window.VoC?.conversations().find(x=>x.id===activeConversation);
+    $('messages').replaceChildren();
+    for(const m of c?.messages||[]){const el=document.createElement('div');el.className='message';el.dataset.role=m.role;const small=document.createElement('small');small.textContent=m.role;const body=document.createElement('div');body.textContent=m.content;el.append(small,body);$('messages').append(el);}
+    $('messages').scrollTop=$('messages').scrollHeight;
+  }
+  async function refreshHost(){
+    try{const d=await window.VoC.hostStatus();$('host-status').textContent=d.host;$('native-status').textContent=d.nativePolicy;$('keystore-status').textContent=d.keystore;$('runtime-status').textContent=window.VoC?.ready?'Ready':'Loading';}
+    catch(e){$('host-status').textContent='Unavailable';notice(e.message);}
+  }
+  $('save-provider').addEventListener('click',async()=>{
+    const b=$('save-provider');b.disabled=true;
+    try{
+      const config={id:$('provider-id').value.trim(),label:$('provider-label').value.trim(),endpoint:$('provider-endpoint').value.trim(),model:$('provider-model').value.trim(),priority:Number($('provider-priority').value)||100};
+      await window.VoC.configureProvider(config,$('provider-secret').value);
+      $('provider-secret').value='';renderProviders();notice('Provider metadata saved. Credential encrypted by Android Keystore.');
+    }catch(e){notice('Provider configuration failed: '+e.message);}
+    finally{b.disabled=false;}
   });
-  refresh();
+  $('test-provider').addEventListener('click',async()=>{
+    try{const id=$('provider-select').value;if(!id)throw new Error('Save a provider first.');const c=window.VoC.createConversation('Provider connection test');activeConversation=c;renderConversations();await window.VoC.sendMessage(c,'Reply with exactly: VoC provider connection successful.',id);renderConversations();notice('Provider returned a valid response.');}
+    catch(e){notice('Provider test failed: '+e.message);}
+  });
+  $('new-chat').addEventListener('click',()=>{activeConversation=window.VoC.createConversation();renderConversations();});
+  $('conversation-select').addEventListener('change',e=>{activeConversation=e.target.value;renderMessages();});
+  $('send-message').addEventListener('click',async()=>{
+    const content=$('message-input').value.trim();if(!content)return;
+    if(!activeConversation)activeConversation=window.VoC.createConversation();
+    const b=$('send-message');b.disabled=true;
+    try{await window.VoC.sendMessage(activeConversation,content,$('provider-select').value||undefined);$('message-input').value='';renderConversations();notice('Response received.');}
+    catch(e){renderConversations();notice('Message retained; provider request failed: '+e.message);}
+    finally{b.disabled=false;}
+  });
+  window.addEventListener('voc-ready',()=>{renderProviders();renderConversations();refreshHost();notice('VoC runtime initialized.');});
+  if(window.VoC?.ready){renderProviders();renderConversations();refreshHost();notice('VoC runtime initialized.');}
+  else window.addEventListener('load',()=>setTimeout(refreshHost,0));
 })();
 </script>
+<script src="voc-runtime.bundle.js"></script>
 </body>
 </html>

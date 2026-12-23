@@ -1,12 +1,13 @@
 {
   "name": "voc-vessel-of-creativity",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Android-first hybrid AI harness foundation",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "build:android": "npx --yes esbuild@0.24.2 src/android-entry.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=android/app/src/main/assets/voc-runtime.bundle.js",
     "check": "npm run typecheck && npm test"
   },
   "engines": { "node": ">=22.6" }

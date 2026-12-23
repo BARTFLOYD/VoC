@@ -2,25 +2,13 @@
 
 ## Automated CI
 
-The GitHub Actions workflow validates:
+The GitHub Actions workflow runs TypeScript typechecking/tests, builds the browser-targeted runtime bundle, compiles the standalone C++ bridge, runs Rust tests, and assembles the Android debug APK. The exact commit's workflow result and artifact are the evidence source.
 
-- TypeScript typechecking and Node test suite.
-- Standalone C++17 compilation.
-- Rust policy-core unit tests.
-- Android debug APK assembly using the configured Gradle, SDK, NDK and CMake toolchains.
+## Runtime validation
 
-A result is valid only when read from the workflow run attached to the exact commit. A workflow definition is not evidence that a job passed.
-
-## Local validation commands
-
-```sh
-npm run typecheck
-npm test
-npm run check
-cargo test --manifest-path native/rust/Cargo.toml
-cd android && gradle :app:assembleDebug
-```
-
-## Validation boundaries
-
-A passing build does not prove provider interoperability, production credential protection, physical-device compatibility, performance under load, plugin sandboxing, or production security. APK installation and device-level tests remain separate release gates.
+- Build success proves the Android package and bundled runtime compile; it does not prove provider credentials are valid or provider CORS/network policy permits a live request.
+- Provider connection test must be performed with a user-supplied provider endpoint, model and API key.
+- Keystore persistence and decryption must be checked on a physical Android device.
+- Biometric/device-credential approval must be exercised on a physical Android device.
+- Plugin execution isolation must be independently tested before untrusted plugin code is enabled.
+- Feature traceability requires explicit per-feature evidence; source presence alone is not completion.
