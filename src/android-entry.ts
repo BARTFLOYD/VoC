@@ -14,7 +14,6 @@ declare global {
 interface ProviderConfig { id: string; label: string; endpoint: string; model: string; priority: number; }
 interface VocPublicApi {
   ready: boolean;
-  runtime: VocRuntime;
   providers(): ReturnType<VocRuntime["providers"]["list"]>;
   configureProvider(config: ProviderConfig, secret: string): Promise<void>;
   removeProvider(id: string): Promise<void>;
@@ -72,7 +71,6 @@ async function hydrateProviders(): Promise<void> {
 }
 const api: VocPublicApi = {
   ready: false,
-  runtime,
   providers: () => runtime.providers.list(),
   async configureProvider(config, secret) {
     if (!/^[A-Za-z0-9._-]{1,64}$/.test(config.id) || !config.label.trim() || !config.model.trim()) throw new Error("Provider identity and model are required.");
