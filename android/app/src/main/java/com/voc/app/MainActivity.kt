@@ -64,7 +64,7 @@ class MainActivity : FragmentActivity() {
             mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             blockNetworkLoads = false
         }
-        check(WebViewFeature.WEB_MESSAGE_LISTENER) { "Secure origin-scoped WebMessageListener is unavailable." }
+        check(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) { "Secure origin-scoped WebMessageListener is unavailable." }
         WebViewCompat.addWebMessageListener(web, "VocHost", setOf("https://$appAssetsHost")) { _, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy ->
             if (!isMainFrame || sourceOrigin.scheme != "https" || sourceOrigin.host != appAssetsHost) return@addWebMessageListener
             handleHostMessage(message.data ?: "", replyProxy)
