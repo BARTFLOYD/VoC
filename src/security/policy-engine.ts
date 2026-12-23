@@ -1,6 +1,6 @@
 import type { ActionRequest, Capability } from "../core/types.ts";
 import { PolicyDeniedError } from "../core/errors.ts";
-const PRIVILEGED = new Set<Capability>(["file.write", "screen.interact", "iot.control", "terminal.execute", "memory.write"]);
+const PRIVILEGED = new Set<Capability>(["file.write", "screen.interact", "iot.control", "terminal.execute", "memory.write", "plugin.trust"]);
 export class PolicyEngine {
   evaluate(request: ActionRequest): { allowed: boolean; reason: string } {
     if (!request.actor.id.trim() || !request.resource.trim()) return { allowed: false, reason: "Actor and resource are required." };

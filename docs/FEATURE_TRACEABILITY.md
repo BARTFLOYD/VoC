@@ -30,7 +30,7 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | Memory & Recursive Intelligence | Autonomous Knowledge Acquisition & Permanent Knowledge Storage | Planned |
 | Visual Perception & Computer Interaction | Screen Visibility | Planned |
 | Visual Perception & Computer Interaction | Screen Interaction | Planned; policy approval boundary exists |
-| Visual Perception & Computer Interaction | User Approval Gate | Core policy evaluation exists; Android approval UI pending |
+| Visual Perception & Computer Interaction | User Approval Gate | Core native confirmation dialog + biometric/device-credential owner authentication + scope-bound one-use grant path; physical-device validation pending |
 | Multilingual Intelligence | Real-Time Universal Translation | Planned |
 | Multi-Provider AI Orchestration & Management | Task-Specific AI Assignment | Core provider routing primitive |
 | Multi-Provider AI Orchestration & Management | Provider Selection | Core provider registry |
@@ -38,7 +38,7 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | Multi-Provider AI Orchestration & Management | Multi-Provider Registration | Core provider registry |
 | Multi-Provider AI Orchestration & Management | Provider Management | Core registry operations |
 | Multi-Provider AI Orchestration & Management | Dynamic Provider Switching | Core routing supports preferred provider; UI pending |
-| Multi-Provider AI Orchestration & Management | Unified Provider Interface | Core adapter contract + OpenAI-compatible implementation (live interoperability pending) |
+| Multi-Provider AI Orchestration & Management | Unified Provider Interface | Core adapter contract + Android provider configuration + Keystore secret retrieval; live interoperability pending |
 | Voice, Speech & Communication | Humanizer | Planned |
 | Voice, Speech & Communication | Voice Recognition | Planned |
 | Voice, Speech & Communication | Generated Voice | Planned |
@@ -50,7 +50,7 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | Programming Languages & Platform Architecture | TypeScript Core | Boundary + executable core |
 | Programming Languages & Platform Architecture | C++ Core | Boundary source included; native build unverified |
 | Programming Languages & Platform Architecture | Rust Core | Boundary source included; Rust build unverified |
-| Programming Languages & Platform Architecture | Android APK-First Platform | Android host source included; APK build unverified |
+| Programming Languages & Platform Architecture | Android APK-First Platform | Core Android host loads bundled VocRuntime; current-commit APK/device validation pending |
 | Programming Languages & Platform Architecture | Unrestricted AI Operation | Policy-governed extensibility; legal/security constraints remain |
 | IoT Integration | IoT Connectivity | Planned |
 | IoT Integration | IoT Device Interaction | Planned |
@@ -59,36 +59,36 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | Runtime & Execution Engine | Hybrid Execution Runtime | Planned |
 | Runtime & Execution Engine | Runtime Adapter System | Core provider adapter contract; broader adapters pending |
 | Runtime & Execution Engine | Job Lifecycle Management | Core job manager |
-| Agent Lifecycle & Coordination | Agent Registry & Lifecycle | Planned |
-| Agent Lifecycle & Coordination | Agent Context Isolation | Planned |
+| Agent Lifecycle & Coordination | Agent Registry & Lifecycle | Core registry and lifecycle states; runtime execution uses plugin lifecycle |
+| Agent Lifecycle & Coordination | Agent Context Isolation | Core per-agent context maps and tool allowlists |
 | Agent Lifecycle & Coordination | Inter-Agent Communication | Event bus primitive exists; agent protocol pending |
-| Agent Lifecycle & Coordination | Workflow Dependency Graph | Planned |
+| Agent Lifecycle & Coordination | Workflow Dependency Graph | Core dependency-validated workflow engine |
 | Security, Permissions & Governance | Centralized Policy Engine | Core policy engine |
 | Security, Permissions & Governance | Scoped Permission System | Capability model/policy checks exist; platform grants pending |
-| Security, Permissions & Governance | Secrets & Credential Vault | Planned |
-| Security, Permissions & Governance | Execution Isolation | Planned |
+| Security, Permissions & Governance | Secrets & Credential Vault | Core Android Keystore AES-GCM provider secret storage; device persistence/invalidation validation pending |
+| Security, Permissions & Governance | Execution Isolation | Boundary: opaque-origin sandboxed iframe + network-disabled Web Worker for plugins; OS-process isolation and adversarial validation pending |
 | Security, Permissions & Governance | Security Audit Trail | Core bounded metadata-only audit log; durable tamper-evident storage pending |
 | Data, State & Event Infrastructure | Unified Data & State Layer | Core namespaced versioned state repository; subsystem wiring pending |
 | Data, State & Event Infrastructure | Event Bus | Core event bus |
 | Data, State & Event Infrastructure | Data Synchronization & Conflict Resolution | Planned |
-| Data, State & Event Infrastructure | Backup & Restore | Planned |
+| Data, State & Event Infrastructure | Backup & Restore | Core conversation snapshot export/restore; full application backup pending |
 | Memory Governance & Integrity | Memory Provenance | Core source metadata |
 | Memory Governance & Integrity | Memory Validation | Core input validation |
 | Memory Governance & Integrity | Memory Versioning & Conflict Resolution | Core monotonic version check; merge resolution pending |
-| Memory Governance & Integrity | Memory Retention & Lifecycle | Planned |
+| Memory Governance & Integrity | Memory Retention & Lifecycle | Core source-based removal and retention expiry |
 | Resource Management & Scheduling | Resource Monitoring | Planned |
-| Resource Management & Scheduling | Workload Scheduler | Planned |
+| Resource Management & Scheduling | Workload Scheduler | Core bounded-concurrency scheduler |
 | Resource Management & Scheduling | Dynamic Workload Placement | Planned |
-| Resource Management & Scheduling | Concurrency & Backpressure Control | Planned |
-| Reliability & Observability | Unified Observability | Planned |
+| Resource Management & Scheduling | Concurrency & Backpressure Control | Core bounded queue and concurrency limits |
+| Reliability & Observability | Unified Observability | Boundary health registry and metadata audit; metrics/tracing UI pending |
 | Reliability & Observability | Health Monitoring | Core bounded component health registry |
 | Reliability & Observability | Resilience & Fault Handling | Planned |
 | Reliability & Observability | Execution Recovery & Checkpointing | Planned |
-| Integration & Extension Lifecycle | Integration Registry & Lifecycle | Core metadata registry, trust gate and lifecycle; plugin execution pending |
+| Integration & Extension Lifecycle | Integration Registry & Lifecycle | Core digest-verified plugin install/trust/enable/disable/remove and sandboxed execution; publisher signatures, persistent trust and revocation pending |
 | Integration & Extension Lifecycle | Dependency Management | Planned |
 | Integration & Extension Lifecycle | Integration Versioning | Planned |
 | Android Platform & Build Infrastructure | Native Language Bridge | JNI/C ABI boundary source included; build unverified |
-| Android Platform & Build Infrastructure | Android Build Pipeline | Gradle project source included; build unverified |
+| Android Platform & Build Infrastructure | Android Build Pipeline | Core Gradle/NDK build pipeline includes TypeScript runtime bundle; current-commit build validation pending |
 | Android Platform & Build Infrastructure | Application Signing & Update Management | Planned |
 | Android Platform & Build Infrastructure | Device & ABI Compatibility | Planned |
 | IoT Protocol & Device Infrastructure | IoT Protocol Adapter Layer (MQTT, HTTP, WebSocket, BLE, Matter) | Planned |
@@ -97,3 +97,10 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 **Count integrity note:** this table currently contains 89 feature rows. The earlier stack summary stated 87 retained features after removing Image Generation and 3D Rendering. The source inventory therefore has a two-item count discrepancy. No other entries have been removed or merged to force the count. Reconcile against the authoritative stack before treating the inventory count as final.
 
 Explicitly excluded per request: Image Generation and 3D Rendering.
+
+
+## Current execution evidence
+
+The automated suite covers TypeScript runtime contracts, provider adapter behavior with mocked transport, conversation persistence, policy and approval grants, scheduler/workflow behavior, plugin digest verification, owner-trust gating and plugin lifecycle. GitHub Actions validates the exact source commit and builds the Android package. These checks do not substitute for live provider requests or physical Android biometric/Keystore/device tests.
+
+The table retains all 89 feature rows. Rows marked Planned are not implemented and therefore cannot be reported as end-to-end validated. Boundary/Core labels identify source-level implementation, not release readiness.

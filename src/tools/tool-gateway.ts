@@ -2,7 +2,7 @@ import { NotFoundError, VocError } from "../core/errors.ts";
 import type { ActionRequest, Capability, JsonValue, RiskLevel } from "../core/types.ts";
 import { PolicyEngine } from "../security/policy-engine.ts";
 import { AuditLog } from "../security/audit-log.ts";
-import { ApprovalAuthority } from "../security/approval-authority.ts";
+import { ApprovalAuthority, type ApprovalGrant, type ApprovalScope } from "../security/approval-authority.ts";
 
 export interface ToolDescriptor {
   readonly id: string;
@@ -36,6 +36,9 @@ export class ToolGateway {
     this.tools.set(descriptor.id, { descriptor: Object.freeze({ ...descriptor, timeoutMs }), handler });
   }
   list(): readonly ToolDescriptor[] { return [...this.tools.values()].map(item => item.descriptor).sort((a,b) => a.id.localeCompare(b.id)); }
+  issueApproval(scope: ApprovalScope, ownerConfirmed: boolean): Promise<ApprovalGrant> {
+    return this.approvals.issue(scope, ownerConfirmed);
+  }
   async invoke(request: ToolInvocation, signal?: AbortSignal): Promise<JsonValue> {
     const tool = this.tools.get(request.toolId);
     if (!tool) throw new NotFoundError(`Tool not found: ${request.toolId}`);

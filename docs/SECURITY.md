@@ -7,12 +7,13 @@
 - Provider endpoints require HTTPS except loopback local runtimes; redirects and oversized responses are rejected.
 - Provider credentials are encrypted with an AES-GCM key stored in Android Keystore. The key is non-exportable; ciphertext is held in private app preferences.
 - WebView native messaging is restricted to the exact local main-frame origin.
-- Native owner confirmation displays capability, resource and action summary, then requires biometric authentication or device credential.
+- Native owner confirmation displays capability, resource and action summary, then requires biometric authentication or device credential. The TypeScript runtime issues a one-use approval grant only after that result.
 - Web Storage stores provider metadata and conversation state only, never provider secrets.
+- Plugins run in a sandboxed opaque-origin iframe and a Web Worker under a `connect-src 'none'` policy; host tool calls are separately allowlisted and policy-gated.
 
 ## Remaining production gates
 
-- The current native approval prompt is a trusted confirmation primitive; approval grants must still be issued and consumed by the TypeScript tool gateway for each exact tool invocation.
-- Plugin code execution must be isolated from the app's host bridge, network and filesystem, with signature verification, dependency pinning and revocation.
+- The native approval prompt is wired to the TypeScript tool gateway; approval grants are issued once and bound to actor, capability, resource and exact input fingerprint before consumption.
+- The plugin worker is isolated from the DOM, native bridge, network and filesystem APIs by browser-origin and CSP boundaries. A parent-side watchdog terminates the frame/worker after the execution deadline. Plugin source and trust are currently session-scoped, not persisted. It is not a separate Android process and does not verify publisher signatures; do not treat it as a production hostile-code boundary.
 - Android Keystore invalidation/recovery UX, encrypted backup policy and device migration behavior require validation.
 - Add threat modeling, penetration testing, privacy review and physical-device compatibility testing.

@@ -21,3 +21,5 @@ export * from "./tools/tool-gateway.ts";
 export * from "./agents/agent-registry.ts";
 export * from "./workflows/workflow-engine.ts";
 export * from "./observability/health-registry.ts";
+export * from "./plugins/plugin-sandbox.ts";
+export * from "./plugins/plugin-manager.ts";

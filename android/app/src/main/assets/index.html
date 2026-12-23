@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https: http://127.0.0.1:* http://localhost:*; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https: http://127.0.0.1:* http://localhost:*; img-src data:; frame-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="dark">
   <title>VoC · Runtime</title>
   <style>
@@ -51,6 +51,27 @@
     <div class="messages" id="messages" aria-live="polite"></div>
     <label style="margin-top:12px">Message<textarea id="message-input" placeholder="Write a message…"></textarea></label>
     <div class="actions"><button class="primary" id="send-message" type="button">Send</button></div>
+  </section>
+  <section class="panel" aria-labelledby="plugin-title">
+    <h2 id="plugin-title">Plugin sandbox</h2>
+    <div class="grid">
+      <label>Plugin ID<input id="plugin-id" value="sample.plugin" autocomplete="off"></label>
+      <label>Plugin name<input id="plugin-name" value="Sample plugin" autocomplete="off"></label>
+      <label>Version<input id="plugin-version" value="1.0.0" autocomplete="off"></label>
+      <label>Source SHA-256<input id="plugin-sha" placeholder="Calculate digest before install" autocomplete="off"></label>
+    </div>
+    <label style="margin-top:12px">Plugin source<textarea id="plugin-source" spellcheck="false">return "Plugin worker sandbox is running.";</textarea></label>
+    <div class="actions">
+      <button id="plugin-digest" type="button">Calculate SHA-256</button>
+      <button class="primary" id="plugin-install" type="button">Install plugin</button>
+      <button id="plugin-trust" type="button">Owner trust</button>
+      <button id="plugin-enable" type="button">Enable</button>
+      <button id="plugin-run" type="button">Run</button>
+      <button id="plugin-disable" type="button">Disable</button>
+      <button id="plugin-remove" type="button">Remove</button>
+    </div>
+    <p class="muted" id="plugin-state">Plugin packages are digest-checked and remain disabled until owner authentication. Execution is in an opaque-origin sandboxed frame and a network-disabled worker.</p>
+    <pre id="plugin-output" class="message" aria-live="polite"></pre>
   </section>
   <section class="panel" aria-labelledby="host-title">
     <h2 id="host-title">Runtime diagnostics</h2>
@@ -113,6 +134,14 @@
     catch(e){renderConversations();notice('Message retained; provider request failed: '+e.message);}
     finally{b.disabled=false;}
   });
+  const digestHex=async text=>{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');};
+  $('plugin-digest').addEventListener('click',async()=>{try{$('plugin-sha').value=await digestHex($('plugin-source').value);$('plugin-state').textContent='SHA-256 calculated. Review the source and explicitly trust it before enabling.';}catch(e){notice(e.message);}});
+  $('plugin-install').addEventListener('click',async()=>{try{const source=$('plugin-source').value;const manifest={id:$('plugin-id').value.trim(),name:$('plugin-name').value.trim(),version:$('plugin-version').value.trim(),capabilities:[],allowedTools:[],sha256:$('plugin-sha').value.trim()};await window.VoC.installPlugin(manifest,source);$('plugin-state').textContent='Installed and untrusted. Owner trust is required.';}catch(e){$('plugin-state').textContent='Install failed: '+e.message;}});
+  $('plugin-trust').addEventListener('click',async()=>{try{await window.VoC.trustPlugin($('plugin-id').value.trim());$('plugin-state').textContent='Owner authentication succeeded; plugin digest is trusted for this runtime session.';}catch(e){$('plugin-state').textContent='Trust denied: '+e.message;}});
+  $('plugin-enable').addEventListener('click',()=>{try{window.VoC.enablePlugin($('plugin-id').value.trim());$('plugin-state').textContent='Plugin enabled.';}catch(e){$('plugin-state').textContent='Enable failed: '+e.message;}});
+  $('plugin-run').addEventListener('click',async()=>{try{const result=await window.VoC.runPlugin($('plugin-id').value.trim());$('plugin-output').textContent=JSON.stringify(result,null,2);$('plugin-state').textContent='Plugin completed.';}catch(e){$('plugin-state').textContent='Execution failed: '+e.message;}});
+  $('plugin-disable').addEventListener('click',()=>{try{window.VoC.disablePlugin($('plugin-id').value.trim());$('plugin-state').textContent='Plugin disabled.';}catch(e){$('plugin-state').textContent='Disable failed: '+e.message;}});
+  $('plugin-remove').addEventListener('click',()=>{try{window.VoC.removePlugin($('plugin-id').value.trim());$('plugin-state').textContent='Plugin removed from this runtime session.';}catch(e){$('plugin-state').textContent='Remove failed: '+e.message;}});
   window.addEventListener('voc-ready',()=>{renderProviders();renderConversations();refreshHost();notice('VoC runtime initialized.');});
   if(window.VoC?.ready){renderProviders();renderConversations();refreshHost();notice('VoC runtime initialized.');}
   else window.addEventListener('load',()=>setTimeout(refreshHost,0));

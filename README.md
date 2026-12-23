@@ -6,7 +6,7 @@ VoC is an Android-first hybrid AI harness under active implementation.
 
 The TypeScript runtime includes a composition root (`VocRuntime`) that wires conversation/provider services, validated session persistence, policy-enforced tool dispatch, metadata-only audit records, integration and agent registries, dependency-validated workflows, bounded-concurrency scheduling, namespaced versioned state storage, memory lifecycle operations, runtime credential injection and health diagnostics.
 
-The Android host now loads local UI content under a fixed synthetic origin, disables network and file/content access, and exposes a narrow JavaScript bridge for host diagnostics and native policy checks. The C++ JNI boundary delegates to a conservative policy function. Rust contains a capability-aware policy API and unit tests.
+The Android host loads the bundled TypeScript `VocRuntime` through `WebViewAssetLoader`, routes conversation/provider configuration through live application services, encrypts provider credentials with Android Keystore AES-GCM, and uses an origin-scoped WebMessageListener. Owner approvals require a native confirmation dialog and biometric/device credential. The C++ JNI boundary delegates to a conservative policy function. Rust contains a capability-aware policy API and unit tests.
 
 ## Security and trust boundaries
 
@@ -20,11 +20,11 @@ The Android host now loads local UI content under a fixed synthetic origin, disa
 ## Remaining limitations
 
 - Conversation persistence is available through an explicit adapter; the Android host does not yet instantiate the TypeScript service graph or hydrate it automatically.
-- Android Keystore-backed credential storage and owner-facing provider configuration are pending.
-- User-facing action approval UX and exact action/resource/input digest binding are pending.
-- Plugin loading, signature verification and sandbox execution are not implemented.
+- Android Keystore-backed provider credential storage and provider configuration are implemented in source; live provider credentials and physical-device persistence tests remain pending.
+- Native owner approval UX is wired to one-use action/resource/input-bound grants; physical-device authentication tests remain pending.
+- Plugin installation verifies manifest SHA-256, requires owner trust, and executes through an opaque-origin iframe/network-disabled worker. Publisher signatures and Android isolated-process hardening remain pending.
 - Rust policy is tested independently and is not yet linked into the Android runtime.
-- Live provider interoperability and physical-device behavior remain unvalidated.
+- Live provider interoperability and physical-device behavior remain unvalidated. Feature rows marked Planned are not implemented and cannot be counted as end-to-end validated.
 
 ## Validation
 

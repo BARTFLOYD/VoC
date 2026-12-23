@@ -8,6 +8,7 @@ import android.util.Base64
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.app.AlertDialog
 import android.content.Context
 import android.content.SharedPreferences
@@ -17,6 +18,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.core.content.ContextCompat
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
@@ -37,13 +39,18 @@ internal object VocNative {
 
 class MainActivity : FragmentActivity() {
     private val keyAlias = "voc.provider.secrets.v1"
+    private val appAssetsHost = "appassets.androidplatform.net"
     private lateinit var secrets: SharedPreferences
     private lateinit var web: WebView
+    private lateinit var assetLoader: WebViewAssetLoader
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         secrets = getSharedPreferences("voc_keystore_secrets", Context.MODE_PRIVATE)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
         web = WebView(this)
         web.settings.apply {
             javaScriptEnabled = true
@@ -58,18 +65,21 @@ class MainActivity : FragmentActivity() {
             blockNetworkLoads = false
         }
         check(WebViewFeature.WEB_MESSAGE_LISTENER) { "Secure origin-scoped WebMessageListener is unavailable." }
-        WebViewCompat.addWebMessageListener(web, "VocHost", setOf("https://voc.local")) { _, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy ->
-            if (!isMainFrame || sourceOrigin.scheme != "https" || sourceOrigin.host != "voc.local") return@addWebMessageListener
+        WebViewCompat.addWebMessageListener(web, "VocHost", setOf("https://$appAssetsHost")) { _, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy ->
+            if (!isMainFrame || sourceOrigin.scheme != "https" || sourceOrigin.host != appAssetsHost) return@addWebMessageListener
             handleHostMessage(message.data ?: "", replyProxy)
         }
         web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                val uri = request?.url ?: return null
+                return assetLoader.shouldInterceptRequest(uri) ?: super.shouldInterceptRequest(view, request)
+            }
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return true
-                return uri.scheme != "https" || uri.host != "voc.local"
+                return uri.scheme != "https" || uri.host != appAssetsHost
             }
         }
-        val html = assets.open("index.html").bufferedReader().use { it.readText() }
-        web.loadDataWithBaseURL("https://voc.local/", html, "text/html", "UTF-8", null)
+        web.loadUrl("https://$appAssetsHost/assets/index.html")
         setContentView(web)
     }
 
@@ -135,7 +145,7 @@ class MainActivity : FragmentActivity() {
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                 respond(reply, id, true, false)
             }
-            override fun onAuthenticationFailed() { /* Keep the system prompt active for another attempt. */ }
+            override fun onAuthenticationFailed() { }
         })
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle("Authorize VoC action")

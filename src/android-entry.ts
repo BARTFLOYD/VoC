@@ -1,6 +1,7 @@
 import { VocRuntime } from "./application/voc-runtime.ts";
 import { OpenAICompatibleProvider } from "./providers/openai-compatible-provider.ts";
 import { WebStorageAdapter } from "./storage/web-storage-adapter.ts";
+import type { PluginManifest } from "./plugins/plugin-manager.ts";
 
 type HostResponse = { id: string; ok: boolean; value?: unknown; error?: string };
 type HostMessage = { id: string; method: string; args?: Record<string, unknown> };
@@ -22,7 +23,13 @@ interface VocPublicApi {
   sendMessage(id: string, content: string, providerId?: string): Promise<unknown>;
   diagnostics(): Promise<unknown>;
   hostStatus(): Promise<unknown>;
-  confirmOwnerAction(scope: { capability: string; resource: string; summary: string }): Promise<boolean>;
+  plugins(): ReturnType<VocRuntime["plugins"]["list"]>;
+  installPlugin(manifest: PluginManifest, source: string): Promise<unknown>;
+  trustPlugin(id: string): Promise<void>;
+  enablePlugin(id: string): void;
+  disablePlugin(id: string): void;
+  removePlugin(id: string): boolean;
+  runPlugin(id: string): Promise<unknown>;
 }
 function hostCall<T>(method: string, args: Record<string, unknown> = {}): Promise<T> {
   if (!window.VocHost) return Promise.reject(new Error("Android host bridge is unavailable."));
@@ -40,7 +47,10 @@ function hostCall<T>(method: string, args: Record<string, unknown> = {}): Promis
     window.VocHost!.postMessage(JSON.stringify({ id, method, args } satisfies HostMessage));
   });
 }
-const runtime = new VocRuntime({ storage: new WebStorageAdapter(window.localStorage) });
+const runtime = new VocRuntime({
+  storage: new WebStorageAdapter(window.localStorage),
+  ownerApproval: request => hostCall<boolean>("requestOwnerApproval", request)
+});
 const CONFIG_KEY = "voc:android:provider-configs";
 function readConfigs(): ProviderConfig[] {
   try {
@@ -54,10 +64,10 @@ function readConfigs(): ProviderConfig[] {
 function persistConfigs(configs: ProviderConfig[]): void { localStorage.setItem(CONFIG_KEY, JSON.stringify(configs)); }
 async function hydrateProviders(): Promise<void> {
   for (const config of readConfigs()) {
-    try {
-      const secret = await hostCall<string>("getProviderSecret", { providerId: config.id });
-      runtime.registerProvider(new OpenAICompatibleProvider({ ...config, apiKey: secret }));
-    } catch { /* Missing or undecryptable credentials leave this provider unregistered. */ }
+    let secret: string | undefined;
+    try { secret = await hostCall<string>("getProviderSecret", { providerId: config.id }); } catch { /* API-key-less local providers remain configurable. */ }
+    try { runtime.registerProvider(new OpenAICompatibleProvider({ ...config, apiKey: secret })); }
+    catch { /* Invalid stored provider metadata is ignored rather than breaking runtime startup. */ }
   }
 }
 const api: VocPublicApi = {
@@ -66,8 +76,13 @@ const api: VocPublicApi = {
   providers: () => runtime.providers.list(),
   async configureProvider(config, secret) {
     if (!/^[A-Za-z0-9._-]{1,64}$/.test(config.id) || !config.label.trim() || !config.model.trim()) throw new Error("Provider identity and model are required.");
-    const candidate = new OpenAICompatibleProvider({ ...config, apiKey: secret || undefined });
-    await hostCall("putProviderSecret", { providerId: config.id, secret });
+    let effectiveSecret = secret;
+    if (!effectiveSecret) {
+      try { effectiveSecret = await hostCall<string>("getProviderSecret", { providerId: config.id }); } catch { effectiveSecret = ""; }
+    } else {
+      await hostCall("putProviderSecret", { providerId: config.id, secret: effectiveSecret });
+    }
+    const candidate = new OpenAICompatibleProvider({ ...config, apiKey: effectiveSecret || undefined });
     runtime.providers.unregister(config.id);
     runtime.registerProvider(candidate);
     const configs = readConfigs().filter(item => item.id !== config.id);
@@ -84,7 +99,13 @@ const api: VocPublicApi = {
   sendMessage: (id, content, providerId) => runtime.sendMessage(id, content, providerId),
   diagnostics: () => runtime.diagnostics(),
   hostStatus: () => hostCall("getRuntimeStatus"),
-  confirmOwnerAction: scope => hostCall<boolean>("requestOwnerApproval", scope)
+  plugins: () => runtime.plugins.list(),
+  installPlugin: (manifest, source) => runtime.plugins.install(manifest, source),
+  trustPlugin: id => runtime.trustPlugin(id),
+  enablePlugin: id => runtime.enablePlugin(id),
+  disablePlugin: id => runtime.disablePlugin(id),
+  removePlugin: id => runtime.plugins.remove(id),
+  runPlugin: id => runtime.runPlugin(id)
 };
 window.VoC = api;
 void hydrateProviders().then(() => { api.ready = true; window.dispatchEvent(new Event("voc-ready")); });
