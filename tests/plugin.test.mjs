@@ -18,7 +18,7 @@ test("plugin install verifies content digest and remains disabled until owner tr
   const manifest = { id: "sample", name: "Sample", version: "1.0.0", capabilities: [], allowedTools: [], sha256: await digest(source) };
   await manager.install(manifest, source);
   await assert.rejects(manager.execute("sample"), /trusted, enabled/);
-  await assert.rejects(manager.enable("sample"), /Untrusted/);
+  assert.throws(() => manager.enable("sample"), /Untrusted/);
   manager.trust("sample", true);
   manager.enable("sample");
   assert.deepEqual(await manager.execute("sample"), { plugin: "sample", result: "executed" });
