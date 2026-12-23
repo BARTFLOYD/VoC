@@ -4,7 +4,7 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 
 | Category | Feature | Status |
 |---|---|---|
-| Core Intelligence & Knowledge Workspace | Basic Conversation | Planned (provider adapter required) |
+| Core Intelligence & Knowledge Workspace | Basic Conversation | Core (conversation service, OpenAI-compatible adapter and validated persistence adapter; live provider validation pending) |
 | Core Intelligence & Knowledge Workspace | Deep Conversation | Planned |
 | Core Intelligence & Knowledge Workspace | Research | Planned (search/MCP adapter required) |
 | Core Intelligence & Knowledge Workspace | Analysis | Planned |
@@ -25,7 +25,7 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | Extensibility & Developer Tooling | Skill Creation | Planned |
 | Extensibility & Developer Tooling | MCP Connector Creation | Planned |
 | Memory & Recursive Intelligence | Recursive Memory | Planned |
-| Memory & Recursive Intelligence | Persistent Memory | Core record store only; persistence adapter pending |
+| Memory & Recursive Intelligence | Persistent Memory | Core memory record store; generic state repository available; memory hydration adapter pending |
 | Memory & Recursive Intelligence | Adaptive Memory | Planned |
 | Memory & Recursive Intelligence | Autonomous Knowledge Acquisition & Permanent Knowledge Storage | Planned |
 | Visual Perception & Computer Interaction | Screen Visibility | Planned |
@@ -38,15 +38,15 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | Multi-Provider AI Orchestration & Management | Multi-Provider Registration | Core provider registry |
 | Multi-Provider AI Orchestration & Management | Provider Management | Core registry operations |
 | Multi-Provider AI Orchestration & Management | Dynamic Provider Switching | Core routing supports preferred provider; UI pending |
-| Multi-Provider AI Orchestration & Management | Unified Provider Interface | Core adapter contract |
+| Multi-Provider AI Orchestration & Management | Unified Provider Interface | Core adapter contract + OpenAI-compatible implementation (live interoperability pending) |
 | Voice, Speech & Communication | Humanizer | Planned |
 | Voice, Speech & Communication | Voice Recognition | Planned |
 | Voice, Speech & Communication | Generated Voice | Planned |
 | Voice, Speech & Communication | Voice Replies | Planned |
 | Personality & Behavioral Configuration | Customizable AI Personality | Planned |
 | API Integration & Communication | API Calling | Planned |
-| Agent Orchestration & Parallel Execution | Sub-Agent System | Planned |
-| Agent Orchestration & Parallel Execution | Parallel Pipeline Execution | Planned |
+| Agent Orchestration & Parallel Execution | Sub-Agent System | Core registry, lifecycle, isolated context and tool allowlists; autonomous execution pending |
+| Agent Orchestration & Parallel Execution | Parallel Pipeline Execution | Workflow dependency engine and bounded scheduler; distributed execution pending |
 | Programming Languages & Platform Architecture | TypeScript Core | Boundary + executable core |
 | Programming Languages & Platform Architecture | C++ Core | Boundary source included; native build unverified |
 | Programming Languages & Platform Architecture | Rust Core | Boundary source included; Rust build unverified |
@@ -55,7 +55,7 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | IoT Integration | IoT Connectivity | Planned |
 | IoT Integration | IoT Device Interaction | Planned |
 | IoT Integration | IoT Device Control | Planned; policy approval boundary exists |
-| Runtime & Execution Engine | Unified Execution Engine | Core job lifecycle primitive |
+| Runtime & Execution Engine | Unified Execution Engine | Core tool gateway, policy enforcement and bounded job lifecycle primitives |
 | Runtime & Execution Engine | Hybrid Execution Runtime | Planned |
 | Runtime & Execution Engine | Runtime Adapter System | Core provider adapter contract; broader adapters pending |
 | Runtime & Execution Engine | Job Lifecycle Management | Core job manager |
@@ -67,8 +67,8 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | Security, Permissions & Governance | Scoped Permission System | Capability model/policy checks exist; platform grants pending |
 | Security, Permissions & Governance | Secrets & Credential Vault | Planned |
 | Security, Permissions & Governance | Execution Isolation | Planned |
-| Security, Permissions & Governance | Security Audit Trail | Planned |
-| Data, State & Event Infrastructure | Unified Data & State Layer | Planned |
+| Security, Permissions & Governance | Security Audit Trail | Core bounded metadata-only audit log; durable tamper-evident storage pending |
+| Data, State & Event Infrastructure | Unified Data & State Layer | Core namespaced versioned state repository; subsystem wiring pending |
 | Data, State & Event Infrastructure | Event Bus | Core event bus |
 | Data, State & Event Infrastructure | Data Synchronization & Conflict Resolution | Planned |
 | Data, State & Event Infrastructure | Backup & Restore | Planned |
@@ -81,10 +81,10 @@ Status meanings: **Core** = implemented in TypeScript foundation; **Boundary** =
 | Resource Management & Scheduling | Dynamic Workload Placement | Planned |
 | Resource Management & Scheduling | Concurrency & Backpressure Control | Planned |
 | Reliability & Observability | Unified Observability | Planned |
-| Reliability & Observability | Health Monitoring | Planned |
+| Reliability & Observability | Health Monitoring | Core bounded component health registry |
 | Reliability & Observability | Resilience & Fault Handling | Planned |
 | Reliability & Observability | Execution Recovery & Checkpointing | Planned |
-| Integration & Extension Lifecycle | Integration Registry & Lifecycle | Provider registry primitive exists; generalized registry pending |
+| Integration & Extension Lifecycle | Integration Registry & Lifecycle | Core metadata registry, trust gate and lifecycle; plugin execution pending |
 | Integration & Extension Lifecycle | Dependency Management | Planned |
 | Integration & Extension Lifecycle | Integration Versioning | Planned |
 | Android Platform & Build Infrastructure | Native Language Bridge | JNI/C ABI boundary source included; build unverified |

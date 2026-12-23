@@ -1,25 +1,26 @@
 # Validation record
 
-Environment observed during this build:
+## Automated CI
 
-- Node.js 22.16.0
-- npm 10.9.2
-- TypeScript compiler available globally (`tsc`; version not captured)
-- Clang++ available
-- Java 21 available
-- Rust/Cargo unavailable
-- Android SDK/Gradle executable not detected
+The GitHub Actions workflow validates:
 
-Executed checks:
+- TypeScript typechecking and Node test suite.
+- Standalone C++17 compilation.
+- Rust policy-core unit tests.
+- Android debug APK assembly using the configured Gradle, SDK, NDK and CMake toolchains.
 
-| Check | Result | Evidence |
-|---|---|---|
-| TypeScript typecheck | PASS | `tsc --noEmit` |
-| Node test suite | PASS | 5 tests, 0 failures |
-| C++17 compile | PASS | `clang++ -std=c++17 -Wall -Wextra -Werror -c native/cpp/voc_bridge.cpp` |
-| Rust tests | NOT RUN | Rust/Cargo unavailable |
-| Android Gradle build | NOT RUN | Android SDK/Gradle unavailable |
-| APK install/device test | NOT RUN | No Android device/runtime attached |
-| Security penetration test | NOT RUN | Not performed |
+A result is valid only when read from the workflow run attached to the exact commit. A workflow definition is not evidence that a job passed.
 
-The passing checks validate only the TypeScript core and standalone C++ translation unit. They do not establish zero bugs, Android build success, JNI linkage, Rust compilation, runtime integration, or production security.
+## Local validation commands
+
+```sh
+npm run typecheck
+npm test
+npm run check
+cargo test --manifest-path native/rust/Cargo.toml
+cd android && gradle :app:assembleDebug
+```
+
+## Validation boundaries
+
+A passing build does not prove provider interoperability, production credential protection, physical-device compatibility, performance under load, plugin sandboxing, or production security. APK installation and device-level tests remain separate release gates.
