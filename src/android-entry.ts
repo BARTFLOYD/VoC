@@ -48,7 +48,7 @@ function hostCall<T>(method: string, args: Record<string, unknown> = {}): Promis
 }
 const runtime = new VocRuntime({
   storage: new WebStorageAdapter(window.localStorage),
-  ownerApproval: request => hostCall<boolean>("requestOwnerApproval", request)
+  ownerApproval: request => hostCall<boolean>("requestOwnerApproval", { capability: request.capability, resource: request.resource, summary: request.summary })
 });
 const CONFIG_KEY = "voc:android:provider-configs";
 function readConfigs(): ProviderConfig[] {
