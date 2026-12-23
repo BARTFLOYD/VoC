@@ -11,10 +11,10 @@ export class ProviderRegistry {
   unregister(id: string): boolean { return this.adapters.delete(id); }
   list(): readonly ProviderDescriptor[] { return [...this.adapters.values()].map(a => a.descriptor).sort((a,b) => a.priority-b.priority || a.id.localeCompare(b.id)); }
   get(id: string): ProviderAdapter { const adapter = this.adapters.get(id); if (!adapter) throw new NotFoundError(`Provider not found: ${id}`); return adapter; }
-  async route(task: string, input: string, preferredId?: string, signal?: AbortSignal): Promise<ProviderResponse> {
+  async route(task: string, input: string, preferredId?: string, signal?: AbortSignal, metadata?: Readonly<Record<string, string>>): Promise<ProviderResponse> {
     const candidates = preferredId ? [this.get(preferredId)] : [...this.adapters.values()].filter(a => a.descriptor.enabled && a.descriptor.capabilities.includes(task)).sort((a,b) => a.descriptor.priority-b.descriptor.priority);
     const adapter = candidates.find(a => a.descriptor.enabled && a.descriptor.capabilities.includes(task));
     if (!adapter) throw new NotFoundError(`No enabled provider supports task: ${task}`);
-    return adapter.execute({ task, input }, signal);
+    return adapter.execute({ task, input, ...(metadata ? { metadata } : {}) }, signal);
   }
 }

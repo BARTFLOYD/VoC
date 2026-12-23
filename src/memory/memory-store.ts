@@ -13,6 +13,7 @@ export class MemoryStore {
     this.records.set(record.id, Object.freeze({ ...record, tags: Object.freeze([...record.tags]) }));
   }
   get(id: string): MemoryRecord | undefined { return this.records.get(id); }
+  all(): readonly MemoryRecord[] { return [...this.records.values()]; }
   search(query: string, limit = 20): readonly MemoryRecord[] {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new VocError("limit must be an integer from 1 to 100.", "INVALID_LIMIT");
     const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);

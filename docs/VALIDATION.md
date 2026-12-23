@@ -1,25 +1,28 @@
 # Validation record
 
-Environment observed during this build:
+## Automated CI
 
-- Node.js 22.16.0
-- npm 10.9.2
-- TypeScript compiler available globally (`tsc`; version not captured)
-- Clang++ available
-- Java 21 available
-- Rust/Cargo unavailable
-- Android SDK/Gradle executable not detected
+The GitHub Actions workflow runs TypeScript typechecking/tests, builds the browser-targeted runtime bundle, compiles the standalone C++ bridge, runs Rust tests, assembles the Android debug APK and runs Android emulator instrumentation tests for the host bridge, runtime hydration, Keystore-backed provider configuration, conversation persistence and approval cancellation. The exact commit's workflow result and artifact are the evidence source. Plugin manager lifecycle and digest-gate tests are included in the Node test suite.
 
-Executed checks:
+## Runtime validation
 
-| Check | Result | Evidence |
+- Build success proves the Android package and bundled runtime compile; it does not prove provider credentials are valid or provider CORS/network policy permits a live request.
+- Provider connection test must be performed with a user-supplied provider endpoint, model and API key.
+- Keystore persistence and decryption must be checked on a physical Android device.
+- Biometric/device-credential approval must be exercised on a physical Android device.
+- Plugin execution isolation must be independently tested on the Android WebView before untrusted plugin code is enabled. Automated tests cover plugin digest verification, owner-trust gating, lifecycle and tool allowlists; they do not prove hostile-code isolation.
+- Feature traceability requires explicit per-feature evidence; source presence alone is not completion.
+
+
+## Required manual release evidence
+
+| Area | Required evidence | Current status |
 |---|---|---|
-| TypeScript typecheck | PASS | `tsc --noEmit` |
-| Node test suite | PASS | 5 tests, 0 failures |
-| C++17 compile | PASS | `clang++ -std=c++17 -Wall -Wextra -Werror -c native/cpp/voc_bridge.cpp` |
-| Rust tests | NOT RUN | Rust/Cargo unavailable |
-| Android Gradle build | NOT RUN | Android SDK/Gradle unavailable |
-| APK install/device test | NOT RUN | No Android device/runtime attached |
-| Security penetration test | NOT RUN | Not performed |
+| Android host → VocRuntime | Install APK, launch app, create/restore conversation, confirm provider registry and diagnostics from the same runtime instance | CI build only; physical install/launch not performed |
+| Provider configuration | Save provider descriptor, restart app, verify descriptor hydration and encrypted secret decrypt | Source implemented; physical persistence not tested |
+| Live provider | Send a real request with owner-supplied endpoint/model/key and verify response plus failure behavior | Blocked on provider credentials and endpoint selection |
+| Owner approval | Exercise native confirm/cancel, biometric success/failure and exact one-use grant consumption on device | Source and unit-level grant behavior implemented; emulator cancel path covered; successful biometric/device-credential authentication and physical-device test pending |
+| Plugin sandbox | Execute plugin worker, deny network/DOM/native bridge access, verify tool allowlist, timeout and termination on Android WebView | Source and manager tests implemented; WebView adversarial test pending |
+| Feature traceability | Execute every feature marked Core/Boundary and verify each Planned feature before reclassifying | Not complete; planned feature rows remain unimplemented |
 
-The passing checks validate only the TypeScript core and standalone C++ translation unit. They do not establish zero bugs, Android build success, JNI linkage, Rust compilation, runtime integration, or production security.
+A successful CI run is not equivalent to completion of this table. Do not mark the requested end-to-end milestone complete while any required evidence remains missing.

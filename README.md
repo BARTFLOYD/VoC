@@ -1,63 +1,37 @@
 # VoC — Vessel of Creativity
 
-VoC is an Android-first hybrid AI harness project. Its current repository state is an engineering foundation—not a finished AI assistant, connected product UI, or operational agent platform.
+VoC is an Android-first hybrid AI harness under active implementation.
 
-## Current implementation status
+## Implemented source
 
-The TypeScript source contains executable primitives for typed event delivery, policy evaluation, provider registration and capability routing, bounded in-memory records, and job lifecycle management.
+The TypeScript runtime includes a composition root (`VocRuntime`) that wires conversation/provider services, validated session persistence, policy-enforced tool dispatch, metadata-only audit records, integration and agent registries, dependency-validated workflows, bounded-concurrency scheduling, namespaced versioned state storage, memory lifecycle operations, runtime credential injection and health diagnostics.
 
-The Android application currently contains a minimal Kotlin `WebView` host and a minimal local HTML status page. The previously added four-page Overview / Conversation / Systems / Security interface was a static presentation shell: it did not connect to the TypeScript core or provide working provider, session, system-management, or approval workflows. That shell has been removed. No claim is made that those product pages are implemented.
+The Android host loads the bundled TypeScript `VocRuntime` through `WebViewAssetLoader`, routes conversation/provider configuration through live application services, encrypts provider credentials with Android Keystore AES-GCM, and uses an origin-scoped WebMessageListener. Owner approvals require a native confirmation dialog and biometric/device credential. The C++ JNI boundary delegates to a conservative policy function. Rust contains a capability-aware policy API and unit tests.
 
-Rust and C++ sources define native implementation boundaries. Their presence does not establish successful Android/JNI integration or a working native runtime.
+## Security and trust boundaries
 
-## Architecture
+- Privileged tool calls pass through policy evaluation and require explicit approval.
+- Runtime credentials are in-memory only; no secret is stored in Web Storage.
+- Integrations are metadata-only; registration does not execute third-party code.
+- Agent tool allowlists are enforced by the agent registry.
+- WebView network loads, file/content access and mixed content are disabled.
+- Provider output and imported content remain untrusted.
 
-- **TypeScript:** core types, event bus, provider registry, memory record store, job lifecycle, and policy engine.
-- **Kotlin / Android:** application host and WebView container.
-- **Rust:** native core source; build and runtime integration remain unverified.
-- **C++17 / Android NDK:** native bridge source; Android integration remains unverified.
+## Remaining limitations
 
-The intended dependency direction is UI → application orchestration → domain contracts → adapter interfaces. Platform adapters depend inward on domain contracts. External providers and plugin systems must be connected through explicit adapters; a UI shell is not a substitute for those implementations.
-
-## Known gaps
-
-- No connected model-provider request adapter or conversation/session service.
-- No completed Plugin Gateway or general integration lifecycle.
-- No frontend-to-core application bridge.
-- No owner-facing approval workflow wired to policy enforcement.
-- No durable memory persistence, production worker pool, or end-to-end recovery.
-- Android package, JNI integration, Rust build, and device behavior are not validated.
+- Conversation persistence is available through an explicit adapter; the Android host does not yet instantiate the TypeScript service graph or hydrate it automatically.
+- Android Keystore-backed provider credential storage and provider configuration are implemented in source; live provider credentials and physical-device persistence tests remain pending.
+- Native owner approval UX is wired to one-use action/resource/input-bound grants; physical-device authentication tests remain pending.
+- Plugin installation verifies manifest SHA-256, requires owner trust, and executes through an opaque-origin iframe/network-disabled worker. Publisher signatures and Android isolated-process hardening remain pending.
+- Rust policy is tested independently and is not yet linked into the Android runtime.
+- Live provider interoperability and physical-device behavior remain unvalidated. Feature rows marked Planned are not implemented and cannot be counted as end-to-end validated.
 
 ## Validation
 
-Requires Node.js 22.6+ and TypeScript compiler (`tsc`).
-
 ```sh
-npm run typecheck
-npm test
 npm run check
-```
-
-Additional validation requires the relevant toolchains:
-
-```sh
 cargo test --manifest-path native/rust/Cargo.toml
+cd android && gradle :app:assembleDebug
 ```
 
-Build the Android project with its configured Android SDK, Gradle, and NDK. A successful TypeScript test run does not prove Android, native, provider, or device runtime integration.
-
-## Security baseline
-
-- Deny by default for privileged capabilities.
-- Approval must be scoped to the exact action and resource.
-- Never store provider credentials, signing keys, or secrets in source control.
-- Treat provider output, imported files, and plugin content as untrusted data.
-- Do not execute generated code or commands without a separate explicit authorization path.
-- Enforce adapter-level timeouts, payload limits, redaction, and cancellation.
-
-## Project documentation
-
-- `docs/ARCHITECTURE.md`
-- `docs/FEATURE_TRACEABILITY.md`
-- `docs/SECURITY.md`
-- `docs/VALIDATION.md`
+See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), and [Validation](docs/VALIDATION.md).

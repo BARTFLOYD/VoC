@@ -1,1 +1,152 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoC</title><style>body{margin:0;background:#10141d;color:#edf2fa;font:16px system-ui}main{max-width:760px;margin:auto;padding:28px}h1{font-size:2rem}p{color:#aab7c8}.panel{background:#1b2432;border:1px solid #344255;border-radius:14px;padding:18px;margin-top:18px}button{background:#7dd3fc;color:#07111a;border:0;border-radius:8px;padding:10px 14px;font-weight:700}</style></head><body><main><h1>VoC</h1><p>Vessel of Creativity · Android-first AI harness</p><section class="panel"><h2>Runtime foundation</h2><p>Core services are being connected through typed, approval-gated adapters.</p><button id="status">Check local shell</button><p id="result" role="status">Ready.</p></section></main><script>document.getElementById('status').addEventListener('click',()=>{document.getElementById('result').textContent='UI shell is responsive. Native/provider adapters are not connected yet.';});</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; connect-src https: http://127.0.0.1:* http://localhost:*; img-src data:; frame-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="dark">
+  <title>VoC · Runtime</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#0b1018;color:#edf2fa}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#172a3a 0,transparent 48%),#0b1018}
+    main{width:min(calc(100% - 32px),860px);margin:auto;padding:28px 0 56px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:28px}.mark{width:40px;height:40px;border:1px solid #3a5269;border-radius:12px;display:grid;place-items:center;color:#9bdcff;font-weight:800}
+    .eyebrow{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#8ca2b8}h1{font-size:clamp(1.8rem,6vw,2.7rem);letter-spacing:-.05em;margin:0 0 8px}
+    .lead{color:#aab9c9;line-height:1.55;margin:0}.panel{margin-top:18px;padding:20px;border:1px solid #27384a;border-radius:16px;background:rgba(18,28,40,.92)}
+    h2{font-size:1rem;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+    label{display:grid;gap:6px;color:#aab9c9;font-size:.82rem}input,textarea,select{width:100%;min-height:42px;border:1px solid #385064;border-radius:9px;padding:10px;background:#0c1722;color:#edf2fa;font:inherit}
+    textarea{min-height:90px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+    button{min-height:42px;border:1px solid #38536a;border-radius:9px;padding:0 14px;background:#162b3b;color:#dff3ff;font:600 .88rem system-ui;cursor:pointer}
+    button.primary{background:#9bdcff;color:#081521;border-color:#9bdcff}button:disabled{opacity:.5;cursor:wait}
+    button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #83d5ff;outline-offset:2px}
+    .muted{color:#8ca2b8;font-size:.8rem;line-height:1.5}.status{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #263545;font-size:.88rem;gap:12px}
+    .status span:first-child{color:#a8b8c8}.value{text-align:right;overflow-wrap:anywhere}.messages{display:grid;gap:10px;max-height:420px;overflow:auto}
+    .message{padding:12px;border:1px solid #2a4052;border-radius:12px;background:#101d29;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+    .message[data-role=user]{border-color:#3b6682;background:#132b3b}.message small{display:block;color:#86a4bc;margin-bottom:5px;text-transform:uppercase;font-size:.68em;letter-spacing:.1em}
+    #notice{min-height:1.5em;color:#aab9c9;font-size:.85rem;margin:12px 0 0}footer{margin-top:20px;color:#71869b;font-size:.74rem;line-height:1.5}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="mark" aria-hidden="true">V</div><div><div class="eyebrow">Vessel of Creativity</div><div style="font-weight:650">Runtime workspace</div></div></header>
+  <h1>VoC runtime</h1>
+  <p class="lead">Android host and TypeScript application services. Provider credentials are encrypted by Android Keystore and are never written to Web Storage.</p>
+  <section class="panel" aria-labelledby="provider-title">
+    <h2 id="provider-title">Provider configuration</h2>
+    <div class="grid">
+      <label>Provider ID<input id="provider-id" value="openai" autocomplete="off"></label>
+      <label>Display name<input id="provider-label" value="OpenAI-compatible" autocomplete="off"></label>
+      <label>API endpoint<input id="provider-endpoint" value="https://api.openai.com/v1/chat/completions" inputmode="url" autocomplete="url"></label>
+      <label>Model<input id="provider-model" placeholder="Enter model ID" autocomplete="off"></label>
+      <label>API key<input id="provider-secret" type="password" autocomplete="new-password" placeholder="Stored in Android Keystore"></label>
+      <label>Priority<input id="provider-priority" type="number" value="100" min="0" max="10000"></label>
+    </div>
+    <div class="actions"><button class="primary" id="save-provider" type="button">Save provider securely</button><button id="test-provider" type="button">Test provider</button></div>
+    <p class="muted" id="provider-list">No provider configured.</p>
+  </section>
+  <section class="panel" aria-labelledby="conversation-title">
+    <h2 id="conversation-title">Conversation</h2>
+    <div class="actions"><button id="new-chat" type="button">New conversation</button><select id="conversation-select" aria-label="Conversation"></select><select id="provider-select" aria-label="Provider"></select></div>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <label style="margin-top:12px">Message<textarea id="message-input" placeholder="Write a message…"></textarea></label>
+    <div class="actions"><button class="primary" id="send-message" type="button">Send</button></div>
+  </section>
+  <section class="panel" aria-labelledby="plugin-title">
+    <h2 id="plugin-title">Plugin sandbox</h2>
+    <div class="grid">
+      <label>Plugin ID<input id="plugin-id" value="sample.plugin" autocomplete="off"></label>
+      <label>Plugin name<input id="plugin-name" value="Sample plugin" autocomplete="off"></label>
+      <label>Version<input id="plugin-version" value="1.0.0" autocomplete="off"></label>
+      <label>Source SHA-256<input id="plugin-sha" placeholder="Calculate digest before install" autocomplete="off"></label>
+    </div>
+    <label style="margin-top:12px">Plugin source<textarea id="plugin-source" spellcheck="false">return "Plugin worker sandbox is running.";</textarea></label>
+    <div class="actions">
+      <button id="plugin-digest" type="button">Calculate SHA-256</button>
+      <button class="primary" id="plugin-install" type="button">Install plugin</button>
+      <button id="plugin-trust" type="button">Owner trust</button>
+      <button id="plugin-enable" type="button">Enable</button>
+      <button id="plugin-run" type="button">Run</button>
+      <button id="plugin-disable" type="button">Disable</button>
+      <button id="plugin-remove" type="button">Remove</button>
+    </div>
+    <p class="muted" id="plugin-state">Plugin packages are digest-checked and remain disabled until owner authentication. Execution is in an opaque-origin sandboxed frame and a network-disabled worker.</p>
+    <pre id="plugin-output" class="message" aria-live="polite"></pre>
+  </section>
+  <section class="panel" aria-labelledby="host-title">
+    <h2 id="host-title">Runtime diagnostics</h2>
+    <div class="status"><span>Android host</span><span class="value" id="host-status">Connecting</span></div>
+    <div class="status"><span>Native policy</span><span class="value" id="native-status">Checking</span></div>
+    <div class="status"><span>Credential storage</span><span class="value" id="keystore-status">Checking</span></div>
+    <div class="status"><span>TypeScript runtime</span><span class="value" id="runtime-status">Loading</span></div>
+  </section>
+  <p id="notice" role="status" aria-live="polite">Initializing local runtime…</p>
+  <footer>Provider requests require an internet connection and a provider that permits requests from the VoC app origin. Never enter credentials on an untrusted build.</footer>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  let activeConversation=null;
+  function notice(message){$('notice').textContent=message;}
+  function renderProviders(){
+    const providers=window.VoC?.providers()||[];
+    $('provider-list').textContent=providers.length?providers.map(p=>p.label+' · '+p.id).join(' | '):'No provider configured.';
+    $('provider-select').replaceChildren(...providers.map(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.label;return o;}));
+  }
+  function renderConversations(){
+    const items=window.VoC?.conversations()||[];
+    $('conversation-select').replaceChildren(...items.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.title;return o;}));
+    if(activeConversation&&!items.some(c=>c.id===activeConversation))activeConversation=null;
+    if(!activeConversation&&items.length)activeConversation=items[0].id;
+    if(activeConversation)$('conversation-select').value=activeConversation;
+    renderMessages();
+  }
+  function renderMessages(){
+    const c=window.VoC?.conversations().find(x=>x.id===activeConversation);
+    $('messages').replaceChildren();
+    for(const m of c?.messages||[]){const el=document.createElement('div');el.className='message';el.dataset.role=m.role;const small=document.createElement('small');small.textContent=m.role;const body=document.createElement('div');body.textContent=m.content;el.append(small,body);$('messages').append(el);}
+    $('messages').scrollTop=$('messages').scrollHeight;
+  }
+  async function refreshHost(){
+    try{const d=await window.VoC.hostStatus();$('host-status').textContent=d.host;$('native-status').textContent=d.nativePolicy;$('keystore-status').textContent=d.keystore;$('runtime-status').textContent=window.VoC?.ready?'Ready':'Loading';}
+    catch(e){$('host-status').textContent='Unavailable';notice(e.message);}
+  }
+  $('save-provider').addEventListener('click',async()=>{
+    const b=$('save-provider');b.disabled=true;
+    try{
+      const config={id:$('provider-id').value.trim(),label:$('provider-label').value.trim(),endpoint:$('provider-endpoint').value.trim(),model:$('provider-model').value.trim(),priority:Number($('provider-priority').value)||100};
+      await window.VoC.configureProvider(config,$('provider-secret').value);
+      $('provider-secret').value='';renderProviders();notice('Provider metadata saved. Credential encrypted by Android Keystore.');
+    }catch(e){notice('Provider configuration failed: '+e.message);}
+    finally{b.disabled=false;}
+  });
+  $('test-provider').addEventListener('click',async()=>{
+    try{const id=$('provider-select').value;if(!id)throw new Error('Save a provider first.');const c=window.VoC.createConversation('Provider connection test');activeConversation=c;renderConversations();await window.VoC.sendMessage(c,'Reply with exactly: VoC provider connection successful.',id);renderConversations();notice('Provider returned a valid response.');}
+    catch(e){notice('Provider test failed: '+e.message);}
+  });
+  $('new-chat').addEventListener('click',()=>{activeConversation=window.VoC.createConversation();renderConversations();});
+  $('conversation-select').addEventListener('change',e=>{activeConversation=e.target.value;renderMessages();});
+  $('send-message').addEventListener('click',async()=>{
+    const content=$('message-input').value.trim();if(!content)return;
+    if(!activeConversation)activeConversation=window.VoC.createConversation();
+    const b=$('send-message');b.disabled=true;
+    try{await window.VoC.sendMessage(activeConversation,content,$('provider-select').value||undefined);$('message-input').value='';renderConversations();notice('Response received.');}
+    catch(e){renderConversations();notice('Message retained; provider request failed: '+e.message);}
+    finally{b.disabled=false;}
+  });
+  const digestHex=async text=>{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');};
+  $('plugin-digest').addEventListener('click',async()=>{try{$('plugin-sha').value=await digestHex($('plugin-source').value);$('plugin-state').textContent='SHA-256 calculated. Review the source and explicitly trust it before enabling.';}catch(e){notice(e.message);}});
+  $('plugin-install').addEventListener('click',async()=>{try{const source=$('plugin-source').value;const manifest={id:$('plugin-id').value.trim(),name:$('plugin-name').value.trim(),version:$('plugin-version').value.trim(),capabilities:[],allowedTools:[],sha256:$('plugin-sha').value.trim()};await window.VoC.installPlugin(manifest,source);$('plugin-state').textContent='Installed and untrusted. Owner trust is required.';}catch(e){$('plugin-state').textContent='Install failed: '+e.message;}});
+  $('plugin-trust').addEventListener('click',async()=>{try{await window.VoC.trustPlugin($('plugin-id').value.trim());$('plugin-state').textContent='Owner authentication succeeded; plugin digest is trusted for this runtime session.';}catch(e){$('plugin-state').textContent='Trust denied: '+e.message;}});
+  $('plugin-enable').addEventListener('click',()=>{try{window.VoC.enablePlugin($('plugin-id').value.trim());$('plugin-state').textContent='Plugin enabled.';}catch(e){$('plugin-state').textContent='Enable failed: '+e.message;}});
+  $('plugin-run').addEventListener('click',async()=>{try{const result=await window.VoC.runPlugin($('plugin-id').value.trim());$('plugin-output').textContent=JSON.stringify(result,null,2);$('plugin-state').textContent='Plugin completed.';}catch(e){$('plugin-state').textContent='Execution failed: '+e.message;}});
+  $('plugin-disable').addEventListener('click',()=>{try{window.VoC.disablePlugin($('plugin-id').value.trim());$('plugin-state').textContent='Plugin disabled.';}catch(e){$('plugin-state').textContent='Disable failed: '+e.message;}});
+  $('plugin-remove').addEventListener('click',()=>{try{window.VoC.removePlugin($('plugin-id').value.trim());$('plugin-state').textContent='Plugin removed from this runtime session.';}catch(e){$('plugin-state').textContent='Remove failed: '+e.message;}});
+  window.addEventListener('voc-ready',()=>{renderProviders();renderConversations();refreshHost();notice('VoC runtime initialized.');});
+  if(window.VoC?.ready){renderProviders();renderConversations();refreshHost();notice('VoC runtime initialized.');}
+  else window.addEventListener('load',()=>setTimeout(refreshHost,0));
+})();
+</script>
+<script src="voc-runtime.bundle.js"></script>
+</body>
+</html>
